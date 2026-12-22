@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>জলছবি — Happy Birthday</title>
+<meta name="description" content="তোমার জন্য, অক্ষরে আঁকা কিছু মুহূর্ত।">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    background: radial-gradient(120% 90% at 50% 0%, #141433 0%, #050514 55%, #03030d 100%);
+    color: #f0dccd;
+    font-family: "Times New Roman", Times, serif;
+    min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(18px, env(safe-area-inset-top)) 8px max(22px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .stars i {
+    position: absolute; border-radius: 50%; background: #ffe6b4;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .08; transform: scale(.7);} to { opacity: .9; transform: scale(1.25);} }
+
+  main { position: relative; z-index: 1; width: 100%; max-width: 640px;
+         display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+  .eyebrow { letter-spacing: .35em; font-size: 13px; text-transform: uppercase; color: #c9b8e8; }
+  h1 {
+    font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: clamp(56px, 15vw, 84px); font-weight: normal; line-height: 1.15;
+    text-align: center; padding: 0 8px;
+    background: linear-gradient(100deg, #ffe9bb 0%, #ffd696 35%, #ffb3c8 70%, #e8dcff 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(255,190,90,.35));
+  }
+  .bangla { font-size: clamp(20px, 5.5vw, 26px); color: #e8dcff; text-align: center; }
+
+  #frame {
+    width: 100%; border: 1px solid rgba(240,220,205,.28); border-radius: 18px;
+    background: rgba(5,5,20,.72); padding: 4px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.55), inset 0 0 40px rgba(90,70,180,.12);
+  }
+  canvas { display: block; width: 100%; height: auto; border-radius: 10px; background: #050514; }
+
+  #msg { min-height: 34px; margin-top: 14px; font-size: 21px; letter-spacing: .14em;
+         color: #ffd696; text-shadow: 0 0 16px rgba(255,190,90,.5); transition: opacity .4s;
+         text-align: center; }
+
+  /* Finale: flower fills the whole screen, no box, no headings */
+  body.flower { padding: 0; }
+  body.flower main { max-width: none; width: 100vw; }
+  body.flower #frame { border: none; box-shadow: none; background: transparent; padding: 0; border-radius: 0; width: 100vw; height: 100dvh; }
+  body.flower canvas { border-radius: 0; width: 100vw; height: 100dvh; background: transparent; }
+  body.flower h1, body.flower .bangla, body.flower #msg { display: none; }
+
+  /* Finale overlay: background-removed photo rises out of the blooming flowers */
+  #finale { position: fixed; inset: 0; z-index: 3; pointer-events: none;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  #cutout { height: 62dvh; opacity: 0; transform: scale(.25) translateY(18dvh);
+            transform-origin: 50% 100%;
+            will-change: transform, opacity; }
+  body.flower #cutout { animation: riseZoom 4.5s ease 2.6s forwards,
+                                    zoomPulse .45s ease-in-out 7.1s infinite alternate; }
+  @keyframes riseZoom {
+    0% { opacity: 0; transform: scale(.25) translateY(18dvh); }
+    35% { opacity: 1; }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes zoomPulse {
+    from { transform: scale(1) translateY(0); }
+    to   { transform: scale(1.07) translateY(0); }
+  }
+  #hb { font-family: "Great Vibes", "Brush Script MT", cursive;
+        font-size: clamp(52px, 14vw, 84px); line-height: 1.15;
+        order: -1; margin-bottom: auto; padding-top: 5dvh; text-align: center;
+        background: linear-gradient(100deg, #ffe9bb, #ffd696 35%, #ffb3c8 70%, #e8dcff);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        filter: drop-shadow(0 0 20px rgba(255,190,90,.45));
+        opacity: 0; transform: translateY(26px); }
+  body.flower #hb { animation: hbIn 1.6s ease 5.6s forwards; }
+  @keyframes hbIn { to { opacity: 1; transform: none; } }
+
+  .wish { text-align: center; font-size: clamp(17px, 4.6vw, 20px); line-height: 1.55; color: #f3e9dc; padding: 0 6px; }
+  .wish em { color: #ffd696; }
+  .sign { font-style: italic; color: #c9b8e8; font-size: 16px; }
+
+  #tap {
+    position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; text-align: center;
+    background: radial-gradient(120% 90% at 50% 10%, #191940 0%, #050514 60%, #03030d 100%);
+    padding: 24px; cursor: pointer; transition: opacity .8s ease;
+  }
+  #tap.gone { opacity: 0; pointer-events: none; }
+  #tap .big {
+    font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: clamp(58px, 16vw, 92px); line-height: 1.2; padding: 0 10px;
+    background: linear-gradient(100deg, #ffe9bb, #ffd696 30%, #ffb3c8 65%, #e8dcff);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 0 22px rgba(255,190,90,.4));
+    animation: rise 1.2s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+  #tap .small { font-size: 18px; color: #e8dcff; }
+  #tap .btn {
+    margin-top: 10px; border: none; color: #2a1a08; border-radius: 999px;
+    padding: 14px 46px; font-size: 21px; font-family: inherit; letter-spacing: .12em;
+    background: linear-gradient(100deg, #ffe9bb, #ffd696 45%, #ffb3c8);
+    box-shadow: 0 10px 34px rgba(255,190,90,.45), 0 0 0 1px rgba(255,233,187,.6) inset;
+    animation: pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { transform: scale(1);} 50% { transform: scale(1.05);} }
+
+  .confetti { position: fixed; top: -12px; z-index: 4; pointer-events: none;
+              animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110dvh) rotate(720deg); opacity: .9; } }
+  #glow { position: absolute; left: 50%; bottom: 6dvh; width: 86vw; height: 52dvh;
+          transform: translateX(-50%); border-radius: 50%; opacity: 0;
+          background: radial-gradient(closest-side, rgba(255,120,150,.5), rgba(255,120,150,.18) 55%, transparent 75%); }
+  body.flower #glow { animation: glowIn 3s ease 3.4s forwards; }
+  @keyframes glowIn { to { opacity: 1; } }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div id="tap">
+  <div class="big">I've something<br>for you</div>
+  <button class="btn" type="button">Open</button>
+</div>
+
+<main>
+  <h1>Happy Birthday</h1>
+  <div class="bangla">শুভ জন্মদিন</div>
+
+  <div id="frame"><canvas id="canvas" width="1280" height="1520"></canvas></div>
+
+  <div id="msg"></div>
+
+  <div id="finale">
+    <img id="cutout" src="assets/cutout.png" alt="">
+    <div id="hb">Happy Birthday</div>
+  </div>
+</main>
+
+<script>
+const PHOTOS = ["assets/photo1.jpg", "assets/photo2.jpg", "assets/photo3.jpg", "assets/photo4.jpg", "assets/photo5.jpg", "assets/photo6.jpg", "assets/photo7.jpg"];
+const RAMP = " .:-=+*#%@";
+const BG = "#050514";
+const COLS = 210;
+const HOLD_MS = 2200;    // how long each photo stays
+const REVEAL_MS = 800;   // draw-in reveal
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const small = document.createElement("canvas");
+const sctx = small.getContext("2d", { willReadFrequently: true });
+
+// twinkling stars
+const stars = document.getElementById("stars");
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement("i");
+  const size = Math.random() * 2.2 + 0.6;
+  s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${size}px;height:${size}px;--d:${1.4+Math.random()*2.4}s;animation-delay:${-Math.random()*3}s`;
+  stars.appendChild(s);
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Random order every loop, never the same photo twice in a row
+let bag = [], lastShown = -1;
+function nextPhoto() {
+  if (!bag.length) {
+    bag = shuffle(PHOTOS.map((_, i) => i));
+    if (bag[0] === lastShown && bag.length > 1) [bag[0], bag[1]] = [bag[1], bag[0]];
+  }
+  lastShown = bag.shift();
+  return PHOTOS[lastShown];
+}
+
+const images = PHOTOS.map(src => { const im = new Image(); im.src = src; return im; });
+
+let current = null, cells = null, rows = 0, appear = [], startAt = 0;
+
+function prepare(img) {
+  const cw = 9.6, ch = 15.4;
+  rows = Math.round(COLS * (canvas.height / canvas.width) * (cw / ch));
+  // centre-crop source to grid aspect
+  const target = (COLS * cw) / (rows * ch);
+  let sw = img.naturalWidth, sh = img.naturalHeight, sx = 0, sy = 0;
+  if (sw / sh > target) { const nw = sh * target; sx = (sw - nw) / 2; sw = nw; }
+  else { const nh = sw / target; sy = (sh - nh) / 2; sh = nh; }
+
+  small.width = COLS; small.height = rows;
+  sctx.drawImage(img, sx, sy, sw, sh, 0, 0, COLS, rows);
+  const px = sctx.getImageData(0, 0, COLS, rows).data;
+
+  const gray = new Float32Array(COLS * rows);
+  for (let i = 0; i < gray.length; i++) {
+    const p = i * 4;
+    gray[i] = 0.299 * px[p] + 0.587 * px[p+1] + 0.114 * px[p+2];
+  }
+  const sorted = [...gray].sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.02)];
+  const hi = sorted[Math.floor(sorted.length * 0.98)];
+
+  cells = new Array(COLS * rows);
+  for (let i = 0; i < cells.length; i++) {
+    const p = i * 4;
+    let n = Math.min(1, Math.max(0, (gray[i] - lo) / Math.max(hi - lo, 1)));
+    n = Math.pow(n, 0.85);
+    const k = Math.round(n * (RAMP.length - 1));
+    const r = Math.min(255, px[p] * 1.5 + 45);
+    const g = Math.min(255, px[p+1] * 1.5 + 45);
+    const b = Math.min(255, px[p+2] * 1.5 + 45);
+    cells[i] = { ch: RAMP[k], k, color: `rgb(${r|0},${g|0},${b|0})` };
+  }
+  appear = Array.from({ length: COLS * rows }, () => Math.random());
+  startAt = performance.now();
+  finalDrawn = false;
+}
+
+// --- spider lily (higanbana) particle finale, after all 7 photos ---
+let flowerMode = false, flowerStart = 0, shownCount = 0;
+const FLOWERS = [];
+let flowerUnit = 1;
+function rnd(seed) { let x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }
+function makeFlower(cx, cy, scale, delay, bright, seed) {
+  const pts = [];
+  // stem: narrow green particle column down to bottom
+  const stemLen = canvas.height - cy;
+  for (let i = 0; i < 200; i++) {
+    const u = rnd(seed + i), v = rnd(seed + 900 + i);
+    pts.push({ x: (v - .5) * 26 * scale * (1 - u * .5), y: u * stemLen,
+               t: u * .3, c: u < .15 ? "#9fe870" : "#2e9e52", r: 1.7 * scale, a: bright * (1 - u * .55) });
+  }
+  // petals: many narrow recurved ribbons, tangled knot
+  const petals = 14;
+  for (let p = 0; p < petals; p++) {
+    const a0 = (p / petals) * Math.PI * 2 + rnd(seed + p * 7) * .5;
+    const len = (190 + rnd(seed + p * 13) * 90) * scale;
+    const curl = (rnd(seed + p * 17) - .5) * 2.4;
+    for (let i = 0; i < 55; i++) {
+      const u = i / 55;
+      const ang = a0 + curl * u * u;
+      const rad = len * Math.sin(Math.min(1, u * 1.15) * Math.PI * .62);
+      const jx = (rnd(seed + p * 131 + i) - .5) * 95 * scale * Math.sin(u * Math.PI);
+      const jy = (rnd(seed + p * 197 + i) - .5) * 95 * scale * Math.sin(u * Math.PI);
+      pts.push({ x: Math.cos(ang) * rad + jx, y: Math.sin(ang) * rad * .82 - u * 26 * scale + jy, z: Math.sin(ang) * .9 + (rnd(seed + p * 31) - .5) * .6,
+                 t: .25 + u * .45, r: (8.5 - u * 3.5) * scale,
+                 c: u < .18 ? "#ff8f7d" : (u < .55 ? "#ff4453" : (u < .85 ? "#e01e37" : "#8f1230")),
+                 a: bright * (1 - u * .35) });
+    }
+  }
+  // stamens: dozens of long dotted arcs with gold tips
+  for (let p = 0; p < 38; p++) {
+    const a0 = -Math.PI / 2 + (rnd(seed + p * 23) - .5) * 2.5;
+    const len = (300 + rnd(seed + p * 29) * 260) * scale;
+    for (let i = 0; i < 30; i++) {
+      const u = i / 30;
+      const bend = u * u * 130 * scale;
+      const x = Math.cos(a0) * len * u + Math.sign(Math.cos(a0) || 1) * bend * .55;
+      const y = Math.sin(a0) * len * u + bend * .8;
+      pts.push({ x, y, z: (rnd(seed + p * 41) - .5) * 1.2, t: .4 + u * .5, r: 1.5 * scale,
+                 c: i === 29 ? "#ffd98a" : "#ff7a86", a: bright * (i === 29 ? 1 : .75) });
+    }
+  }
+  // bright centre
+  for (let i = 0; i < 140; i++) {
+    const ang = rnd(seed + 5000 + i) * 6.283, rad = Math.pow(rnd(seed + 6000 + i), 1.6) * 58 * scale;
+    pts.push({ x: Math.cos(ang) * rad, y: Math.sin(ang) * rad * .8, z: .55, t: .2 + rnd(seed + i) * .2,
+               c: "#ff9d8a", r: 1.9 * scale, a: bright * .8 });
+  }
+  FLOWERS.push({ cx, cy, delay, pts, phase: rnd(seed) * 6.28 });
+}
+function buildFlowers() {
+  FLOWERS.length = 0;
+  const W = canvas.width, H = canvas.height;
+  const u = flowerUnit = W / 1280;   // keep flower size proportional to screen width
+  makeFlower(W * .55, H * .52, 1.25 * u, 0,    1.0, 11);   // hero, middle
+  makeFlower(W * .16, H * .82, .62 * u,  2600, .5,  23);
+  makeFlower(W * .38, H * .90, .55 * u,  3400, .42, 37);
+  makeFlower(W * .84, H * .84, .66 * u,  3000, .52, 41);
+  makeFlower(W * .02, H * .74, .5 * u,   4200, .36, 53);
+  makeFlower(W * .98, H * .72, .52 * u,  4600, .38, 67);
+  makeFlower(W * .64, H * .92, .48 * u,  5000, .34, 71);
+}
+function drawFlowers(now) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);   // transparent: navy bg + star dots show through
+  const el = now - flowerStart;
+  const orbit = Math.sin(now / 5200) * 16 * flowerUnit;
+  const yaw = Math.sin(now / 3400) * .42, pitch = Math.sin(now / 4600 + 1) * .16;
+  const cyaw = Math.cos(yaw), syaw = Math.sin(yaw), cpit = Math.cos(pitch), spit = Math.sin(pitch);
+  ctx.globalCompositeOperation = "lighter";
+  for (const f of FLOWERS) {
+    const sway = Math.sin(now / 2100 + f.phase) * 9 * flowerUnit;
+    const local = (el - f.delay) / 4200;
+    if (local <= 0) continue;
+    for (const p of f.pts) {
+      if (local < p.t) continue;
+      const grow = Math.min(1, (local - p.t) * 5);
+      const shimmer = .82 + .18 * Math.sin(now / 480 + p.x * .05 + p.y * .03);
+      const z = (p.z || 0) * 130 * flowerUnit;
+      const rx = p.x * cyaw + z * syaw;
+      const rz = -p.x * syaw + z * cyaw;
+      const ry = p.y * cpit - rz * spit;
+      const persp = (900 * flowerUnit) / (900 * flowerUnit + rz);
+      ctx.globalAlpha = Math.min(1, p.a * grow * shimmer * (0.55 + persp * .55));
+      const spr = sprite(p.c), sz = Math.max(3, p.r * grow * 4.6 * persp);
+      ctx.drawImage(spr,
+        f.cx + rx * persp + orbit + sway * Math.max(0, -p.y / canvas.height) - sz / 2,
+        f.cy + ry * persp - sz / 2, sz, sz);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+}
+const SPRITES = {};
+function sprite(color) {
+  if (SPRITES[color]) return SPRITES[color];
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, color); grad.addColorStop(.55, color); grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad; g.fillRect(0, 0, 32, 32);
+  return SPRITES[color] = c;
+}
+buildFlowers();
+
+let finalDrawn = false, lastFlowerFrame = 0;
+function draw(now) {
+  if (flowerMode) {
+    if (now - lastFlowerFrame >= 33) { lastFlowerFrame = now; drawFlowers(now); }
+    requestAnimationFrame(draw); return;
+  }
+  // Dense grid: only redraw while the draw-in reveal is running
+  if (finalDrawn) { requestAnimationFrame(draw); return; }
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (cells) {
+    const cw = canvas.width / COLS;
+    const ch = canvas.height / rows;
+    ctx.font = `bold ${ch * 0.92}px "Courier New", monospace`;
+    ctx.textBaseline = "top";
+    const reveal = Math.min(1, (now - startAt) / REVEAL_MS);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const i = r * COLS + c;
+        const cell = cells[i];
+        if (appear[i] <= reveal) {
+          if (cell.k) {
+            ctx.fillStyle = cell.color;
+            ctx.fillText(cell.ch, c * cw, r * ch);
+          }
+        }
+      }
+    }
+    if (reveal >= 1) finalDrawn = true;
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+addEventListener("resize", () => {
+  if (!flowerMode) return;
+  canvas.width = Math.round(innerWidth * 1.6);
+  canvas.height = Math.round(innerHeight * 1.6);
+  buildFlowers();
+});
+
+function showNext() {
+  if (shownCount >= PHOTOS.length) {
+    shownCount = 0; flowerMode = true; flowerStart = performance.now();
+    document.body.classList.add("flower");
+    canvas.width = Math.round(innerWidth * 1.6);
+    canvas.height = Math.round(innerHeight * 1.6);
+    buildFlowers();
+    // finale stays on screen — end
+    return;
+  }
+  shownCount++;
+  document.getElementById("msg").textContent =
+    shownCount >= 6 ? "Almost there" : shownCount >= 4 ? "Don't skip" : shownCount >= 2 ? "Hold" : "";
+  const src = nextPhoto();
+  const img = images[PHOTOS.indexOf(src)];
+  const go = () => prepare(img);
+  if (img.complete && img.naturalWidth) go();
+  else img.onload = go;
+  setTimeout(showNext, HOLD_MS);
+}
+
+function confetti() {
+  const colors = ["#ffd696", "#e8dcff", "#ffb3c8", "#a8e6ff", "#c8ffd8"];
+  for (let i = 0; i < 90; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    const size = 5 + Math.random() * 7;
+    el.style.cssText = `left:${Math.random()*100}vw;width:${size}px;height:${size*0.5}px;` +
+      `background:${colors[i % colors.length]};animation-duration:${2.6 + Math.random()*2.2}s;` +
+      `animation-delay:${Math.random()*0.7}s;border-radius:2px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+  }
+}
+
+const yt = document.createElement("iframe");
+yt.src = "https://www.youtube.com/embed/lCC610lnvpk?autoplay=1&mute=1&start=60&loop=1&playlist=lCC610lnvpk&controls=0&enablejsapi=1&playsinline=1";
+yt.allow = "autoplay; encrypted-media";
+yt.style.cssText = "position:fixed;left:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;border:0";
+document.body.appendChild(yt);
+function ytCmd(func, args) {
+  if (yt.contentWindow) yt.contentWindow.postMessage(
+    JSON.stringify({ event: "command", func, args: args || [] }), "*");
+}
+function playSong() {
+  ytCmd("seekTo", [60, true]); ytCmd("unMute"); ytCmd("setVolume", [100]); ytCmd("playVideo");
+  setTimeout(() => { ytCmd("unMute"); ytCmd("playVideo"); }, 800);
+  setTimeout(() => { ytCmd("unMute"); ytCmd("playVideo"); }, 2000);
+}
+let started = false;
+document.getElementById("tap").addEventListener("click", function () {
+  if (started) return;
+  started = true;
+  this.classList.add("gone");
+  confetti();
+  playSong();
+  showNext();
+});
+</script>
+</body>
+</html>
